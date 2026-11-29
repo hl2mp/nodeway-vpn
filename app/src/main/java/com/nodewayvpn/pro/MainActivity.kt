@@ -50,7 +50,7 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 /**
- * Single screen host for the WebView UI (`assets/index.html`).
+ * Single screen host for the WebView UI (`assets/index_ios17.html`).
  *
  * The activity is a thin shell: it renders the HTML, keeps the list of imported
  * profiles in [ProfileStore], forwards user actions to [NodewayVpnService] and
@@ -337,7 +337,7 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
 
                 // Перехватываем нативный alert() из JS, чтобы не показывать
                 // убогое системное диалоговое окно («The page at file:// says»).
-                // Вся обратная связь с пользователем идёт через кастомные модалки в index.html.
+                // Вся обратная связь с пользователем идёт через кастомные модалки в index_ios17.html.
                 override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
                     Log.d(TAG, "js alert: $message")
                     result.confirm()
@@ -952,6 +952,7 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
 
         val parseResult = runCatching {
             when {
+                HttpProfile.isHttpLink(trimmedLink) -> HttpProfile.parse(trimmedLink)
                 XrayProfiles.isXrayLink(trimmedLink) -> XrayProfiles.parse(trimmedLink)
                 OlcrtcProfile.isOlcrtcLink(trimmedLink) -> OlcrtcProfile.parse(trimmedLink)
                 else -> throw IllegalArgumentException("Поддерживаются ссылки vless://, vmess://, trojan://, ss://, socks:// и olcrtc://")

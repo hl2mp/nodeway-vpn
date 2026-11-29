@@ -65,7 +65,12 @@ data class HttpProfile(
                     (runCatching { URLDecoder.decode(parts.getOrElse(1) { "" }, "UTF-8") }.getOrDefault(parts.getOrElse(1) { "" }))
             } else "" to ""
 
-            val (address, port) = splitHostPort(hostPort)
+            val defaultPort = if (tls) 443 else 80
+            val (address, port) = if (hostPort.contains(':')) {
+                splitHostPort(hostPort)
+            } else {
+                hostPort to defaultPort
+            }
 
             return HttpProfile(
                 username = username,

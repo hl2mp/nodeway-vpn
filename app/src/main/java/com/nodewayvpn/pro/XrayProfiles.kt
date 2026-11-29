@@ -7,7 +7,7 @@ object XrayProfiles {
 
     fun isXrayLink(link: String): Boolean {
         val scheme = link.trim().substringBefore("://", "").lowercase()
-        return scheme in setOf("vless", "vmess", "trojan", "ss", "socks", "socks4", "socks5", "http", "https")
+        return scheme in setOf("vless", "vmess", "trojan", "ss", "socks", "socks4", "socks5")
     }
 
     fun parse(link: String): Any = when (link.trim().substringBefore("://", "").lowercase()) {
