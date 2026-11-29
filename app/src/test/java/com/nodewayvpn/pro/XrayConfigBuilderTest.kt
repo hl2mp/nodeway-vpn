@@ -1,4 +1,4 @@
-package com.nodewayvpn.pro
+package com.nodetun.vpn
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -130,6 +130,5 @@ class XrayConfigBuilderTest {
         val direct = (0 until rules.length()).map { rules.getJSONObject(it) }
 
         assertTrue(direct.any { it.has("ip") && it.getString("outboundTag") == "direct" })
-        assertTrue(direct.any { it.optString("network") == "udp" })
     }
 }

@@ -23,6 +23,7 @@ data class VmessProfile(
     val serviceName: String = "",
     val mode: String = "",
     val headerType: String = "none",
+    val authority: String = "",
 ) {
     fun describe(): String = buildString {
         append(remark.ifBlank { "$address:$port" })
@@ -40,6 +41,7 @@ data class VmessProfile(
         if (path.isNotBlank() && path != "/") params += "path" to path
         if (headerType.isNotBlank() && !headerType.equals("none", ignoreCase = true)) params += "headerType" to headerType
         if (serviceName.isNotBlank()) params += "serviceName" to serviceName
+        if (authority.isNotBlank()) params += "authority" to authority
         if (mode.isNotBlank()) params += "mode" to mode
         if (alpn.isNotEmpty()) params += "alpn" to alpn.joinToString(",")
         if (fingerprint.isNotBlank()) params += "fp" to fingerprint
@@ -127,6 +129,7 @@ data class VmessProfile(
                 serviceName = serviceName.ifBlank { path.trimStart('/') },
                 mode = params["mode"].orEmpty(),
                 headerType = params["headerType"].orEmpty().ifBlank { "none" },
+                authority = params["authority"].orEmpty(),
             )
         }
 
@@ -172,6 +175,7 @@ data class VmessProfile(
                 serviceName = json.optString("serviceName").ifBlank { path.trimStart('/') },
                 mode = json.optString("mode"),
                 headerType = json.optString("type", "none").ifBlank { "none" },
+                authority = json.optString("authority"),
             )
         }
 

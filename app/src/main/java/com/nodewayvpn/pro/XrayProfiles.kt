@@ -7,7 +7,7 @@ object XrayProfiles {
 
     fun isXrayLink(link: String): Boolean {
         val scheme = link.trim().substringBefore("://", "").lowercase()
-        return scheme in setOf("vless", "vmess", "trojan", "ss", "socks", "socks4", "socks5")
+        return scheme in setOf("vless", "vmess", "trojan", "ss", "socks", "socks4", "socks5", "http", "https")
     }
 
     fun parse(link: String): Any = when (link.trim().substringBefore("://", "").lowercase()) {
@@ -16,6 +16,7 @@ object XrayProfiles {
         "trojan" -> TrojanProfile.parse(link)
         "ss" -> ShadowsocksProfile.parse(link)
         "socks", "socks4", "socks5" -> SocksProfile.parse(link)
+        "http", "https" -> HttpProfile.parse(link)
         else -> throw IllegalArgumentException("Неподдерживаемая схема: ${link.substringBefore("://")}")
     }
 
@@ -25,6 +26,7 @@ object XrayProfiles {
         is TrojanProfile -> profile.describe()
         is ShadowsocksProfile -> profile.describe()
         is SocksProfile -> profile.describe()
+        is HttpProfile -> profile.describe()
         else -> ""
     }
 
@@ -34,6 +36,7 @@ object XrayProfiles {
         is TrojanProfile -> XrayConfigBuilder.build(profile, tunFd, logLevel, logFile)
         is ShadowsocksProfile -> XrayConfigBuilder.build(profile, tunFd, logLevel, logFile)
         is SocksProfile -> XrayConfigBuilder.build(profile, tunFd, logLevel, logFile)
+        is HttpProfile -> XrayConfigBuilder.build(profile, tunFd, logLevel, logFile)
         else -> throw IllegalArgumentException("Неизвестный тип профиля")
     }
 
@@ -43,6 +46,7 @@ object XrayProfiles {
         is TrojanProfile -> XrayConfigBuilder.buildForSocks5(profile, socksPort, logLevel, logFile)
         is ShadowsocksProfile -> XrayConfigBuilder.buildForSocks5(profile, socksPort, logLevel, logFile)
         is SocksProfile -> XrayConfigBuilder.buildForSocks5(profile, socksPort, logLevel, logFile)
+        is HttpProfile -> XrayConfigBuilder.buildForSocks5(profile, socksPort, logLevel, logFile)
         else -> throw IllegalArgumentException("Неизвестный тип профиля")
     }
 }

@@ -10,6 +10,7 @@ data class SocksProfile(
     val port: Int,
     val remark: String,
     val version: Int = 5, // 4 or 5
+    val udp: Boolean = false,
 ) {
     fun describe(): String = buildString {
         append(remark.ifBlank { "$address:$port" })
@@ -29,6 +30,7 @@ data class SocksProfile(
             append(address)
             append(':')
             append(port)
+            if (udp && version == 5) append("?udp=1")
             if (remark.isNotBlank()) {
                 append('#')
                 append(java.net.URLEncoder.encode(remark, "UTF-8").replace("+", "%20"))
@@ -70,7 +72,10 @@ data class SocksProfile(
                     (runCatching { URLDecoder.decode(parts.getOrElse(1) { "" }, "UTF-8") }.getOrDefault(parts.getOrElse(1) { "" }))
             } else "" to ""
 
-            val (address, port) = splitHostPort(hostPort)
+            val (address, port) = splitHostPort(hostPort.substringBefore('?'))
+
+            // udp param may be in hostPort after ?
+            val udp = hostPort.substringAfter('?', "").split('&').any { it.trim().equals("udp=1", ignoreCase = true) || it.trim().equals("udp", ignoreCase = true) }
 
             return SocksProfile(
                 username = username,
@@ -79,6 +84,7 @@ data class SocksProfile(
                 port = port,
                 remark = remark,
                 version = version,
+                udp = udp,
             )
         }
 

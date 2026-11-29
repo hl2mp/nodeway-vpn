@@ -46,6 +46,7 @@ data class ServerProfile(
                 is TrojanProfile -> "${parsed.address}:${parsed.port} · Trojan/${parsed.network}"
                 is ShadowsocksProfile -> "${parsed.address}:${parsed.port} · SS/${parsed.method}"
                 is SocksProfile -> "${parsed.address}:${parsed.port} · SOCKS${parsed.version}"
+                is HttpProfile -> "${parsed.address}:${parsed.port} · HTTP${if (parsed.tls) "S" else ""}"
                 else -> link
             }
         }

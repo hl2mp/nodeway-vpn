@@ -30,6 +30,8 @@ data class VlessProfile(
     val mode: String = "",
     val headerType: String = "none",
     val flow: String = "",
+    val encryption: String = "none",
+    val authority: String = "",
 ) {
     val isReality: Boolean get() = security.equals("reality", ignoreCase = true)
     val isTls: Boolean get() = security.equals("tls", ignoreCase = true)
@@ -62,6 +64,10 @@ data class VlessProfile(
         }
         if (security.isNotBlank() && !security.equals("none", ignoreCase = true)) {
             params += "security" to security
+        }
+        params += "encryption" to encryption.ifBlank { "none" }
+        if (authority.isNotBlank()) {
+            params += "authority" to authority
         }
         if (flow.isNotBlank()) {
             params += "flow" to flow
@@ -190,6 +196,8 @@ data class VlessProfile(
                 mode = params["mode"].orEmpty(),
                 headerType = params["headerType"].orEmpty().ifBlank { "none" },
                 flow = params["flow"].orEmpty(),
+                encryption = params["encryption"].orEmpty().ifBlank { "none" },
+                authority = params["authority"].orEmpty(),
             )
         }
 

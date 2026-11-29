@@ -220,6 +220,7 @@ class ProfileStore(
                         is TrojanProfile -> xray.address
                         is ShadowsocksProfile -> xray.address
                         is SocksProfile -> xray.address
+                        is HttpProfile -> xray.address
                         else -> olcrtc?.roomLabel.orEmpty()
                     })
                     put("port", when (xray) {
@@ -228,6 +229,7 @@ class ProfileStore(
                         is TrojanProfile -> xray.port
                         is ShadowsocksProfile -> xray.port
                         is SocksProfile -> xray.port
+                        is HttpProfile -> xray.port
                         else -> 0
                     })
                     put("network", when (xray) {
@@ -236,12 +238,14 @@ class ProfileStore(
                         is TrojanProfile -> xray.network
                         is ShadowsocksProfile -> xray.network
                         is SocksProfile -> ""
+                        is HttpProfile -> ""
                         else -> ""
                     })
                     put("security", when (xray) {
                         is VlessProfile -> xray.security
                         is VmessProfile -> xray.security
                         is TrojanProfile -> xray.security
+                        is HttpProfile -> if (xray.tls) "tls" else "none"
                         else -> ""
                     })
                     put("sni", when (xray) {

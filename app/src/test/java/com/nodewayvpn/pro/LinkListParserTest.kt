@@ -1,4 +1,4 @@
-package com.nodewayvpn.pro
+package com.nodetun.vpn
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -90,10 +90,10 @@ class LinkListParserTest {
 
     @Test
     fun `схема без тела scheme остаётся ссылкой`() {
-        val parsed = LinkListParser.parse("vless://uuid@host:443#A#B vmess://host:1234")
+        val parsed = LinkListParser.parse("vless://uuid@host:443#A#B ftp://host:1234")
 
         assertEquals(1, parsed.supported.size)
         assertEquals(1, parsed.unsupported.size)
-        assertEquals("vmess", parsed.unsupported.single().scheme)
+        assertEquals("ftp", parsed.unsupported.single().scheme)
     }
 }

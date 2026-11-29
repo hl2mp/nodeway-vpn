@@ -40,6 +40,9 @@ object XrayConfigBuilder {
     fun build(profile: SocksProfile, tunFd: Int, logLevel: String = DEFAULT_LOG_LEVEL, logFile: String? = null): String =
         assemble(tunFd, logLevel, logFile, socksOutbound(profile), routing(), dns())
 
+    fun build(profile: HttpProfile, tunFd: Int, logLevel: String = DEFAULT_LOG_LEVEL, logFile: String? = null): String =
+        assemble(tunFd, logLevel, logFile, httpOutbound(profile), routing(), dns())
+
     fun buildForOlcrtc(socksPort: Int, tunFd: Int, logLevel: String = DEFAULT_LOG_LEVEL, logFile: String? = null): String =
         assemble(tunFd, logLevel, logFile, socksOutbound(socksPort), olcrtcRouting(), olcrtcDns())
 
@@ -57,6 +60,9 @@ object XrayConfigBuilder {
 
     fun buildForSocks5(profile: SocksProfile, socksPort: Int, logLevel: String = DEFAULT_LOG_LEVEL, logFile: String? = null): String =
         assembleSocks5Inbound(socksPort, logLevel, logFile, socksOutbound(profile), routing(domainStrategy = "AsIs"), dns())
+
+    fun buildForSocks5(profile: HttpProfile, socksPort: Int, logLevel: String = DEFAULT_LOG_LEVEL, logFile: String? = null): String =
+        assembleSocks5Inbound(socksPort, logLevel, logFile, httpOutbound(profile), routing(domainStrategy = "AsIs"), dns())
 
     // ---- internals ----
 
@@ -134,6 +140,7 @@ object XrayConfigBuilder {
             mode = profile.mode,
             headerType = profile.headerType,
             flow = profile.flow,
+            authority = profile.authority,
             publicKey = profile.publicKey,
             shortId = profile.shortId,
             spiderX = profile.spiderX,
@@ -168,6 +175,7 @@ object XrayConfigBuilder {
             mode = profile.mode,
             headerType = profile.headerType,
             flow = "",
+            authority = profile.authority,
         ))
         put("mux", JSONObject().put("enabled", false).put("concurrency", -1))
     }
@@ -195,6 +203,7 @@ object XrayConfigBuilder {
             mode = profile.mode,
             headerType = profile.headerType,
             flow = "",
+            authority = profile.authority,
         ))
         put("mux", JSONObject().put("enabled", false).put("concurrency", -1))
     }
@@ -243,6 +252,30 @@ object XrayConfigBuilder {
         put("mux", JSONObject().put("enabled", false).put("concurrency", -1))
     }
 
+    private fun httpOutbound(profile: HttpProfile): JSONObject = JSONObject().apply {
+        put("tag", "proxy")
+        put("protocol", "http")
+        put("settings", JSONObject().apply {
+            put("servers", JSONArray().put(JSONObject().apply {
+                put("address", profile.address)
+                put("port", profile.port)
+                if (profile.username.isNotBlank()) put("users", JSONArray().put(JSONObject().apply {
+                    put("user", profile.username)
+                    put("pass", profile.password)
+                }))
+            }))
+        })
+        if (profile.tls) {
+            put("streamSettings", JSONObject().apply {
+                put("security", "tls")
+                put("tlsSettings", JSONObject().apply {
+                    put("serverName", profile.address)
+                })
+            })
+        }
+        put("mux", JSONObject().put("enabled", false).put("concurrency", -1))
+    }
+
     private fun socksOutbound(port: Int): JSONObject = JSONObject().apply {
         put("tag", "proxy")
         put("protocol", "socks")
@@ -281,6 +314,7 @@ object XrayConfigBuilder {
         mode: String,
         headerType: String,
         flow: String,
+        authority: String = "",
         publicKey: String = "",
         shortId: String = "",
         spiderX: String = "/",
@@ -295,6 +329,7 @@ object XrayConfigBuilder {
             "grpc" -> put("grpcSettings", JSONObject().apply {
                 put("serviceName", serviceName)
                 put("multiMode", mode.equals("multi", ignoreCase = true))
+                if (authority.isNotBlank()) put("authority", authority)
                 if (fingerprint.isNotBlank()) put("fingerprint", fingerprint)
             })
             "http" -> put("httpSettings", JSONObject().apply {

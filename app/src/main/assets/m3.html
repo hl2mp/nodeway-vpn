@@ -1635,7 +1635,7 @@
 
   <div id="vlessFields">
     <div class="m3-form-group"><label class="m3-form-label" for="xrayProtocol">Протокол</label>
-      <select id="xrayProtocol" class="m3-text-field"><option value="vless">VLESS</option><option value="vmess">VMess</option><option value="trojan">Trojan</option><option value="ss">Shadowsocks</option><option value="socks">SOCKS</option></select></div>
+      <select id="xrayProtocol" class="m3-text-field"><option value="vless">VLESS</option><option value="vmess">VMess</option><option value="trojan">Trojan</option><option value="ss">Shadowsocks</option><option value="socks">SOCKS</option><option value="http">HTTP</option></select></div>
     <div class="m3-grid-2">
       <div class="m3-form-group"><label class="m3-form-label" for="vlessAddress">Сервер</label>
         <input type="text" class="m3-text-field" id="vlessAddress" placeholder="example.com" autocapitalize="off" autocomplete="off"></div>
@@ -1648,16 +1648,24 @@
       <div class="m3-form-group"><label class="m3-form-label" for="vlessSecurity">Защита</label>
         <select id="vlessSecurity" class="m3-text-field"><option value="none">none</option><option value="tls">tls</option><option value="reality">reality</option></select></div>
       <div class="m3-form-group"><label class="m3-form-label" for="vlessNetwork">Сеть</label>
-        <select id="vlessNetwork" class="m3-text-field"><option value="tcp">tcp</option><option value="ws">ws</option><option value="grpc">grpc</option><option value="h2">h2</option><option value="httpupgrade">httpupgrade</option><option value="xhttp">xhttp</option></select></div>
+        <select id="vlessNetwork" class="m3-text-field"><option value="tcp">tcp</option><option value="ws">ws</option><option value="grpc">grpc</option><option value="h2">h2</option><option value="httpupgrade">httpupgrade</option><option value="xhttp">xhttp</option><option value="kcp">kcp</option><option value="quic">quic</option><option value="domainsocket">domainsocket</option></select></div>
     </div>
     <div class="m3-form-group"><label class="m3-form-label" for="vlessSni">SNI</label>
       <input type="text" class="m3-text-field" id="vlessSni" placeholder="example.com" autocapitalize="off"></div>
+    <div class="m3-form-group"><label class="m3-form-label" for="vlessHostHeader">Host Header</label>
+      <input type="text" class="m3-text-field" id="vlessHostHeader" placeholder="example.com" autocapitalize="off"></div>
     <div class="m3-form-group"><label class="m3-form-label" for="vlessPath">Path</label>
       <input type="text" class="m3-text-field" id="vlessPath" placeholder="/" autocapitalize="off"></div>
     <div class="m3-form-group"><label class="m3-form-label" for="vlessMode">Режим (mode)</label>
       <select id="vlessMode" class="m3-text-field"><option value="">— не задано</option><option>auto</option><option>packet-up</option><option>stream-up</option><option>stream-one</option><option>multi</option><option>gun</option></select></div>
     <div class="m3-form-group"><label class="m3-form-label" for="vlessFlow">Поток (flow)</label>
-      <select id="vlessFlow" class="m3-text-field"><option value="">— не задано</option><option>xtls-rprx-vision</option><option>xtls-rprx-vision-udp443</option></select></div>
+      <select id="vlessFlow" class="m3-text-field"><option value="">— не задано</option><option>xtls-rprx-vision</option><option>xtls-rprx-vision-udp443</option><option>xtls-rprx-direct</option><option>xtls-rprx-splice</option></select></div>
+    <div class="m3-form-group"><label class="m3-form-label" for="vlessServiceName">Service Name (gRPC)</label>
+      <input type="text" class="m3-text-field" id="vlessServiceName" placeholder="service name" autocapitalize="off"></div>
+    <div class="m3-form-group"><label class="m3-form-label" for="vlessHeaderType">Header Type (TCP)</label>
+      <select id="vlessHeaderType" class="m3-text-field"><option value="">— не задано</option><option>none</option><option>http</option></select></div>
+    <div class="m3-form-group"><label class="m3-form-label" for="vlessAlpn">ALPN</label>
+      <input type="text" class="m3-text-field" id="vlessAlpn" placeholder="h2,http/1.1" autocapitalize="off"></div>
     <div id="realityFields" hidden>
       <div class="m3-form-group"><label class="m3-form-label" for="vlessPbk">Public Key (pbk)</label>
         <input type="text" class="m3-text-field" id="vlessPbk" placeholder="reality public key" autocapitalize="off" autocomplete="off"></div>
@@ -1675,6 +1683,13 @@
       <span>Разрешить незащищённое соединение (allowInsecure)</span>
     </label>
 
+    <div id="httpExtra" hidden>
+      <label class="m3-check-row" for="httpTls">
+        <input type="checkbox" id="httpTls">
+        <span>Использовать HTTPS/TLS</span>
+      </label>
+    </div>
+
     <div id="vmessExtra" hidden>
       <div class="m3-grid-2">
         <div class="m3-form-group"><label class="m3-form-label" for="vmessAid">Alter ID (aid)</label>
@@ -1687,28 +1702,36 @@
     <div id="trojanExtra" hidden>
       <div class="m3-form-group"><label class="m3-form-label" for="trojanPassword">Пароль</label>
         <input type="text" class="m3-text-field" id="trojanPassword" placeholder="password" autocapitalize="off" autocomplete="off"></div>
+      <div class="m3-form-group"><label class="m3-form-label" for="trojanFlow">Поток (flow)</label>
+        <select id="trojanFlow" class="m3-text-field"><option value="">— не задано</option><option>xtls-rprx-vision</option><option>xtls-rprx-direct</option><option>xtls-rprx-splice</option></select></div>
     </div>
 
     <div id="ssExtra" hidden>
       <div class="m3-grid-2">
         <div class="m3-form-group"><label class="m3-form-label" for="ssMethod">Метод</label>
-          <select id="ssMethod" class="m3-text-field"><option>aes-256-gcm</option><option>aes-128-gcm</option><option>chacha20-ietf-poly1305</option><option>xchacha20-ietf-poly1305</option><option>2022-blake3-aes-128-gcm</option><option>2022-blake3-aes-256-gcm</option><option>2022-blake3-chacha20-poly1305</option></select></div>
+          <select id="ssMethod" class="m3-text-field"><option>aes-128-gcm</option><option>aes-192-gcm</option><option>aes-256-gcm</option><option>chacha20-ietf-poly1305</option><option>xchacha20-ietf-poly1305</option><option>2022-blake3-aes-128-gcm</option><option>2022-blake3-aes-256-gcm</option><option>2022-blake3-chacha20-poly1305</option><option>none</option><option>plain</option></select></div>
         <div class="m3-form-group"><label class="m3-form-label" for="ssPassword">Пароль</label>
           <input type="text" class="m3-text-field" id="ssPassword" placeholder="password" autocapitalize="off" autocomplete="off"></div>
       </div>
       <div class="m3-form-group"><label class="m3-form-label" for="ssPlugin">Плагин (необяз.)</label>
         <input type="text" class="m3-text-field" id="ssPlugin" placeholder="obfs=http;obfs-host=..." autocapitalize="off"></div>
+      <div class="m3-form-group"><label class="m3-form-label" for="ssPluginOpts">Plugin Options</label>
+        <input type="text" class="m3-text-field" id="ssPluginOpts" placeholder="mode=tls;host=example.com" autocapitalize="off"></div>
     </div>
 
     <div id="socksExtra" hidden>
       <div class="m3-grid-2">
         <div class="m3-form-group"><label class="m3-form-label" for="socksVersion">Версия</label>
-          <select id="socksVersion" class="m3-text-field"><option value="5">5</option><option value="4">4</option></select></div>
+          <select id="socksVersion" class="m3-text-field"><option value="5">5</option><option value="4">4</option><option value="4a">4a</option></select></div>
         <div class="m3-form-group"><label class="m3-form-label" for="socksUser">Логин</label>
           <input type="text" class="m3-text-field" id="socksUser" placeholder="user" autocapitalize="off"></div>
       </div>
       <div class="m3-form-group"><label class="m3-form-label" for="socksPass">Пароль</label>
         <input type="text" class="m3-text-field" id="socksPass" placeholder="password" autocapitalize="off"></div>
+      <label class="m3-check-row">
+        <input type="checkbox" id="socksUdp">
+        <span>UDP Relay (SOCKS5)</span>
+      </label>
     </div>
   </div>
 
@@ -2413,25 +2436,44 @@
     const isTrojan = proto === 'trojan';
     const isSs = proto === 'ss';
     const isSocks = proto === 'socks';
-    // UUID field only for vless/vmess
-    F('vlessId').closest('.m3-form-group').hidden = !(isVless || isVmess);
-    F('vlessSecurity').closest('.m3-form-group').hidden = isSs || isSocks;
-    F('vlessNetwork').closest('.m3-form-group').hidden = isSs || isSocks;
-    F('vlessSni').closest('.m3-form-group').hidden = isSs || isSocks;
-    F('vlessPath').closest('.m3-form-group').hidden = isSs || isSocks;
-    F('vlessMode').closest('.m3-form-group').hidden = isSs || isSocks;
-    F('vlessFlow').closest('.m3-form-group').hidden = !isVless;
-    F('vlessFp').closest('.m3-form-group').hidden = isSs || isSocks;
-    F('vlessInsecure').closest('.m3-check-row').hidden = isSs || isSocks;
-    F('realityFields').hidden = !(isVless && F('vlessSecurity').value === 'reality');
-    F('vmessExtra').hidden = !isVmess;
+    const isHttp = proto === 'http';
+    const hasStreamSettings = isVless || isVmess || isTrojan;
+    const security = F('vlessSecurity').value;
+    const hasTlsSettings = hasStreamSettings && (security === 'tls' || security === 'reality');
+    const network = F('vlessNetwork').value;
+    const isTcp = network === 'tcp';
+    const isGrpc = network === 'grpc';
+    const isXhttp = network === 'xhttp';
+    const supportsHostPath = ['ws','httpupgrade','xhttp'].includes(network);
+
+    F('vlessId').closest('.m3-form-group').hidden = !(isVless || isVmess || isTrojan);
     F('trojanExtra').hidden = !isTrojan;
+
+    F('vlessSecurity').closest('.m3-form-group').hidden = !hasStreamSettings;
+    F('vlessNetwork').closest('.m3-form-group').hidden = !hasStreamSettings;
+    F('vlessSni').closest('.m3-form-group').hidden = !hasStreamSettings || !hasTlsSettings;
+    F('vlessHostHeader').closest('.m3-form-group').hidden = !hasStreamSettings || !supportsHostPath;
+    F('vlessPath').closest('.m3-form-group').hidden = !hasStreamSettings || !supportsHostPath;
+    F('vlessMode').closest('.m3-form-group').hidden = !hasStreamSettings || !(isXhttp || isGrpc);
+    F('vlessServiceName').closest('.m3-form-group').hidden = !hasStreamSettings || !isGrpc;
+    F('vlessHeaderType').closest('.m3-form-group').hidden = !hasStreamSettings || !isTcp;
+    F('vlessAlpn').closest('.m3-form-group').hidden = !hasStreamSettings || security !== 'tls';
+
+    F('vlessFlow').closest('.m3-form-group').hidden = !(isVless || isTrojan) || !isTcp || !(security === 'tls' || security === 'reality');
+    if (F('trojanExtra').querySelectorAll('.m3-form-group')[1]) F('trojanExtra').querySelectorAll('.m3-form-group')[1].hidden = !isTrojan;
+
+    F('vlessFp').closest('.m3-form-group').hidden = !(hasStreamSettings && hasTlsSettings);
+    F('vlessInsecure').closest('.m3-check-row').hidden = !(hasStreamSettings && security === 'tls');
+
+    F('realityFields').hidden = !(isVless && security === 'reality');
+    const realityOption = F('vlessSecurity').querySelector('option[value="reality"]');
+    if (realityOption) realityOption.disabled = !(isVless && (isTcp || isGrpc || isXhttp));
+    if (security === 'reality' && realityOption && realityOption.disabled) F('vlessSecurity').value = 'tls';
+
+    F('vmessExtra').hidden = !isVmess;
     F('ssExtra').hidden = !isSs;
     F('socksExtra').hidden = !isSocks;
-    // address/port always shown; id label
-    if (isTrojan || isSs || isSocks) {
-      // password shown in extra; id not needed
-    }
+    F('httpExtra').hidden = !isHttp;
   }
 
   function showEditError(text) {
@@ -2457,20 +2499,25 @@
   function clearEditFields() {
     setVal('vlessAddress', ''); setVal('vlessPort', '443'); setVal('vlessId', '');
     setSelectValue('vlessSecurity', 'none'); setSelectValue('vlessNetwork', 'tcp');
-    setVal('vlessSni', ''); setVal('vlessPath', '');
+    setVal('vlessSni', ''); setVal('vlessHostHeader', ''); setVal('vlessPath', '');
     setSelectValue('vlessMode', ''); setSelectValue('vlessFlow', ''); setSelectValue('vlessFp', '');
+    setVal('vlessServiceName', ''); setSelectValue('vlessHeaderType', ''); setVal('vlessAlpn', '');
     setVal('vlessPbk', ''); setVal('vlessSid', ''); setVal('vlessSpx', '/');
     F('vlessInsecure').checked = false;
     F('realityFields').hidden = true;
-    setVal('trojanPassword', ''); setVal('ssPassword', ''); setVal('ssPlugin', '');
-    setVal('socksUser', ''); setVal('socksPass', '');
+    setVal('trojanPassword', ''); setSelectValue('trojanFlow', '');
+    setVal('ssPassword', ''); setVal('ssPlugin', ''); setVal('ssPluginOpts', '');
+    setVal('socksUser', ''); setVal('socksPass', ''); F('socksUdp').checked = false;
     setVal('vmessAid', '0');
     setSelectValue('olcrtcProvider', 'jitsi'); setSelectValue('olcrtcTransport', 'datachannel');
     setVal('olcrtcRoom', ''); setVal('olcrtcKey', ''); setVal('olcrtcPayload', '');
+    setSelectValue('vmessScy', 'auto');
+    setSelectValue('ssMethod', 'aes-256-gcm');
+    setSelectValue('socksVersion', '5');
     vlessExtra = {};
   }
 
-  const VLESS_MANAGED = ['security', 'type', 'sni', 'path', 'mode', 'flow', 'encryption', 'pbk', 'sid', 'spx', 'fp', 'allowInsecure'];
+  const VLESS_MANAGED = ['security', 'type', 'sni', 'path', 'mode', 'flow', 'encryption', 'pbk', 'sid', 'spx', 'fp', 'allowInsecure', 'host', 'serviceName', 'headerType', 'alpn'];
 
   function parseLinkToFields(link) {
     const raw = (link || '').trim();
@@ -2497,11 +2544,12 @@
             let net = (params.type || 'tcp').toLowerCase();
             if (net === 'splithttp') net = 'xhttp'; if (net === 'http') net = 'h2';
             setSelectValue('vlessNetwork', net);
-            setVal('vlessSni', params.sni); setVal('vlessPath', params.path);
+            setVal('vlessSni', params.sni); setVal('vlessHostHeader', params.host); setVal('vlessPath', params.path);
             setSelectValue('vlessMode', params.mode); setSelectValue('vlessFlow', params.flow);
             setVal('vlessPbk', params.pbk); setVal('vlessSid', params.sid);
             setVal('vlessSpx', params.spx || '/'); setSelectValue('vlessFp', params.fp);
             F('vlessInsecure').checked = params.allowInsecure === '1' || params.allowInsecure === 'true';
+            setVal('vlessServiceName', params.serviceName); setSelectValue('vlessHeaderType', params.headerType); setVal('vlessAlpn', params.alpn);
             setVal('vmessAid', params.aid || params.alterId || '0');
             setSelectValue('vmessScy', params.encryption || params.scy || 'auto');
           } else {
@@ -2535,18 +2583,48 @@
         setSelectValue('vlessSecurity', params.security || 'tls');
         let net = (params.type || 'tcp').toLowerCase(); if(net==='splithttp')net='xhttp'; if(net==='http')net='h2';
         setSelectValue('vlessNetwork', net);
-        setVal('vlessSni', params.sni); setVal('vlessPath', params.path);
-        setSelectValue('vlessFp', params.fp);
+        setVal('vlessSni', params.sni); setVal('vlessHostHeader', params.host); setVal('vlessPath', params.path);
+        setSelectValue('vlessMode', params.mode);
+        setSelectValue('trojanFlow', params.flow);
+        setVal('vlessPbk', params.pbk); setVal('vlessSid', params.sid);
+        setVal('vlessSpx', params.spx || '/'); setSelectValue('vlessFp', params.fp);
         F('vlessInsecure').checked = params.allowInsecure === '1' || params.allowInsecure === 'true';
+        setVal('vlessServiceName', params.serviceName); setSelectValue('vlessHeaderType', params.headerType); setVal('vlessAlpn', params.alpn);
       }
       if (proto === 'ss') {
-        // best-effort: address/port from after @
+        // ss://base64(method:password)@host:port?plugin=...#remark
         const body = raw.substring(raw.indexOf('://')+3);
-        const afterAt = body.includes('@') ? body.split('@')[1] : body;
-        const hp = afterAt.split('?')[0].split('#')[0];
-        const hpm = /^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/.exec(hp);
-        setVal('vlessAddress', (hpm?.[1]||'').replace(/^\[|\]$/g,''));
-        setVal('vlessPort', hpm?.[2] || '443');
+        if (body.includes('@')) {
+          const [userInfo, afterAt] = body.split('@');
+          // decode base64 user info (method:password)
+          try {
+            let b64 = userInfo.replace(/-/g, '+').replace(/_/g, '/');
+            const pad = b64.length % 4;
+            if (pad) b64 += '='.repeat(4 - pad);
+            const decoded = atob(b64);
+            const colonIdx = decoded.indexOf(':');
+            if (colonIdx > 0) {
+              setVal('ssMethod', decoded.substring(0, colonIdx));
+              setVal('ssPassword', decoded.substring(colonIdx + 1));
+            }
+          } catch (e) {}
+          const hp = afterAt.split('?')[0].split('#')[0];
+          const hpm = /^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/.exec(hp);
+          setVal('vlessAddress', (hpm?.[1]||'').replace(/^\[|\]$/g,''));
+          setVal('vlessPort', hpm?.[2] || '443');
+          // parse plugin and pluginOpts from query params
+          const queryString = afterAt.split('?')[1] || '';
+          const queryParams = {};
+          queryString.split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) queryParams[dec(p.slice(0, i))] = dec(p.slice(i + 1)); });
+          setVal('ssPlugin', queryParams.plugin || '');
+          setVal('ssPluginOpts', queryParams.pluginOpts || '');
+        } else {
+          // fallback: no @ in link
+          const hp = body.split('?')[0].split('#')[0];
+          const hpm = /^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/.exec(hp);
+          setVal('vlessAddress', (hpm?.[1]||'').replace(/^\[|\]$/g,''));
+          setVal('vlessPort', hpm?.[2] || '443');
+        }
       }
       if (proto === 'socks' || proto === 'socks4' || proto === 'socks5') {
         const body = raw.substring(raw.indexOf('://')+3);
@@ -2562,6 +2640,11 @@
         const hpm = /^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/.exec(hp);
         setVal('vlessAddress', (hpm?.[1]||'').replace(/^\[|\]$/g,''));
         setVal('vlessPort', hpm?.[2] || '443');
+        // parse UDP relay from query params
+        const queryString = afterAt.split('?')[1] || '';
+        const queryParams = {};
+        queryString.split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) queryParams[dec(p.slice(0, i))] = dec(p.slice(i + 1)); });
+        F('socksUdp').checked = queryParams.udp === '1' || queryParams.udp === 'true';
       }
       syncXrayProtocolUI();
     }
@@ -2589,6 +2672,7 @@
       setSelectValue('vlessSecurity', security);
       setSelectValue('vlessNetwork', net);
       setVal('vlessSni', params.sni);
+      setVal('vlessHostHeader', params.host);
       setVal('vlessPath', params.path);
       setSelectValue('vlessMode', params.mode);
       setSelectValue('vlessFlow', params.flow);
@@ -2597,6 +2681,9 @@
       setVal('vlessSpx', params.spx || '/');
       setSelectValue('vlessFp', params.fp);
       F('vlessInsecure').checked = params.allowInsecure === '1' || params.allowInsecure === 'true';
+      setVal('vlessServiceName', params.serviceName);
+      setSelectValue('vlessHeaderType', params.headerType);
+      setVal('vlessAlpn', params.alpn);
       F('realityFields').hidden = security !== 'reality';
     } else if ((m = /^olcrtc:\/\/([^?]*)\?([^<@]*)(?:<([^>]*)>)?@([^#]*)#([^$]*)/.exec(raw))) {
       setScheme('olcrtc');
@@ -2625,20 +2712,30 @@
     const network = F('vlessNetwork').value;
     const path = val('vlessPath');
     const spx = val('vlessSpx');
+    const isTls = security === 'tls' || security === 'reality';
 
     if (network !== 'tcp') add('type', network);
     if (security !== 'none') add('security', security);
     add('sni', val('vlessSni'));
+    add('host', val('vlessHostHeader'));
     if (path !== '/') add('path', path);
     add('mode', F('vlessMode').value);
-    add('flow', F('vlessFlow').value);
+    add('serviceName', val('vlessServiceName'));
+    add('headerType', F('vlessHeaderType').value);
+    if (isTls) add('alpn', val('vlessAlpn'));
+
+    if (proto === 'vless' || proto === 'trojan') {
+      add('flow', proto === 'vless' ? F('vlessFlow').value : F('trojanFlow').value);
+    }
     if (security === 'reality') {
       add('pbk', val('vlessPbk'));
       add('sid', val('vlessSid'));
       if (spx !== '/') add('spx', spx);
     }
-    add('fp', F('vlessFp').value);
-    if (F('vlessInsecure').checked) params.push('allowInsecure=1');
+    if (isTls) {
+      add('fp', F('vlessFp').value);
+      if (F('vlessInsecure').checked) params.push('allowInsecure=1');
+    }
     keys(vlessExtra).forEach(k => add(encodeURIComponent(k), vlessExtra[k]));
 
     if (proto === 'vmess') {
@@ -2660,10 +2757,17 @@
       if (network !== 'tcp') add('type', network);
       if (security !== 'none') add('security', security);
       add('sni', val('vlessSni'));
+      add('host', val('vlessHostHeader'));
       if (path !== '/') add('path', path);
       add('mode', F('vlessMode').value);
-      add('fp', F('vlessFp').value);
-      if (F('vlessInsecure').checked) params.push('allowInsecure=1');
+      add('serviceName', val('vlessServiceName'));
+      add('headerType', F('vlessHeaderType').value);
+      if (isTls) add('alpn', val('vlessAlpn'));
+      add('flow', F('trojanFlow').value);
+      if (isTls) {
+        add('fp', F('vlessFp').value);
+        if (F('vlessInsecure').checked) params.push('allowInsecure=1');
+      }
       return 'trojan://' + encodeURIComponent(pwd) + '@' + addr + ':' + (val('vlessPort') || '443') +
         (params.length ? '?' + params.join('&') : '') + (name ? '#' + encodeURIComponent(name) : '');
     }
@@ -2671,17 +2775,23 @@
       const method = F('ssMethod').value;
       const pwd = val('ssPassword');
       const plugin = val('ssPlugin');
+      const pluginOpts = val('ssPluginOpts');
       let link = 'ss://' + btoa(method + ':' + pwd).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'') + '@' + addr + ':' + (val('vlessPort') || '443');
       if (plugin) link += '?plugin=' + encodeURIComponent(plugin);
+      if (pluginOpts) link += (plugin ? '&' : '?') + 'pluginOpts=' + encodeURIComponent(pluginOpts);
       if (name) link += '#' + encodeURIComponent(name);
       return link;
     }
     if (proto === 'socks') {
       const user = val('socksUser');
       const pass = val('socksPass');
-      const scheme = F('socksVersion').value === '4' ? 'socks4' : 'socks5';
+      const version = F('socksVersion').value;
+      const scheme = version === '4' ? 'socks4' : (version === '4a' ? 'socks4a' : 'socks5');
       const ui = (user || pass) ? encodeURIComponent(user) + ':' + encodeURIComponent(pass) + '@' : '';
-      return scheme + '://' + ui + addr + ':' + (val('vlessPort') || '443') + (name ? '#' + encodeURIComponent(name) : '');
+      let link = scheme + '://' + ui + addr + ':' + (val('vlessPort') || '443');
+      if (F('socksUdp').checked && version === '5') link += (link.includes('?') ? '&' : '?') + 'udp=1';
+      if (name) link += '#' + encodeURIComponent(name);
+      return link;
     }
 
     return 'vless://' + val('vlessId') + '@' + addr + ':' + (val('vlessPort') || '443') +
@@ -2699,8 +2809,23 @@
     if ((proto === 'vless' || proto === 'vmess') && !val('vlessId')) return 'Укажите UUID';
     if (proto === 'trojan' && !val('trojanPassword')) return 'Укажите пароль';
     if (proto === 'ss' && !val('ssPassword')) return 'Укажите пароль';
+    if (proto === 'socks' && !val('socksUser') && !val('socksPass')) {
+      // SOCKS can work without auth, so this is optional
+    }
     const port = Number(val('vlessPort') || 443);
     if (!(port >= 1 && port <= 65535)) return 'Порт должен быть от 1 до 65535';
+
+    // Validate Reality fields
+    if (F('vlessSecurity').value === 'reality') {
+      if (!val('vlessPbk')) return 'Укажите Public Key (pbk) для Reality';
+      if (!val('vlessSid')) return 'Укажите Short ID (sid) для Reality';
+    }
+
+    // Validate gRPC serviceName
+    if (F('vlessNetwork').value === 'grpc' && !val('vlessServiceName')) {
+      return 'Укажите Service Name для gRPC';
+    }
+
     return '';
   }
 
