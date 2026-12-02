@@ -1,5 +1,5 @@
 <resources>
-    <!-- The whole UI is rendered by assets/index.html inside a WebView. -->
+    <!-- The whole UI is rendered by assets/index_ios17.html inside a WebView. -->
 
     <!--
         Ночью отличается только цвет надписи на акцентной заливке: синий темнеет,

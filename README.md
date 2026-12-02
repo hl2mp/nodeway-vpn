@@ -242,23 +242,30 @@ powershell -ExecutionPolicy Bypass -File tools/build-olcrtc.ps1
 | `MainActivity.kt` | WebView, жизненный цикл, разбор ссылок, deeplink, оркестрация сервиса |
 | `NodewayVpnService.kt` | `VpnService`, foreground-уведомление, TUN, передача fd в ядро, очередь проверки |
 | `VpnState.kt` | состояния туннеля, снимок подключения, прогресс проверки |
-| `XrayCore.kt` | фасад над `libXray.LibXray` |
-| `XrayConfigBuilder.kt` | сборка конфига Xray: TUN inbound, VLESS outbound, routing, dns |
-| `TunnelProbe.kt` | замер отклика через живой туннель |
-| `SplitTunnel.kt` | режимы раздельного туннелирования и их применение к `VpnService.Builder` |
-| `VlessProfile.kt` | разбор `vless://` в модель профиля |
-| `OlcrtcProfile.kt` | разбор `olcrtc://` и YAML-конфиг клиента `mode: cnc` |
-| `OlcrtcProcess.kt` | запуск клиента olcrtc и его локальный SOCKS5 |
-| `ProfileStore.kt` | хранение подписок и профилей |
-| `ProfileModels.kt` | модели для UI и JSON |
-| `SubscriptionLoader.kt` | загрузка и автообновление подписок |
-| `LinkListParser.kt` | разбор списка ссылок из буфера |
-| `Journal.kt` | буфер журнала приложения и обоих ядер |
-| `XrayLogTailer.kt` | чтение файла логов Xray-core |
-| `VpnWebBridge.kt` | JS interface для страницы |
-| `AppIcons.kt` | иконки приложений: перехват запросов вместо моста |
-| `Prefs.kt` | настройки приложения (тема, журнал, коллапс групп) |
-| `assets/index_ios17.html` | основной UI, который загружает `MainActivity` |
-| `assets/index.html` | альтернативный UI (Material), синхронизирован с `index_ios17.html` |
-| `assets/index_material3_expressive.html` | вариант UI в стиле Material 3 Expressive |
-| `assets/dev-mock.js` | мок данных для демо-режима (`?demo=1`) |
+| `XrayCore.kt` | Фасад над `libXray.LibXray` |
+| `XrayConfigBuilder.kt` | Сборка конфига Xray: TUN inbound, VLESS/VMess/Trojan/SS/SOCKS outbound, routing, dns |
+| `TunnelProbe.kt` | Замер отклика через SOCKS5 (не поднимая TUN) |
+| `SplitTunnel.kt` | Режимы раздельного туннелирования и их применение к `VpnService.Builder` |
+| `VlessProfile.kt` | Разбор `vless://` в модель профиля |
+| `VmessProfile.kt` | Разбор `vmess://` (base64 JSON и URI) |
+| `TrojanProfile.kt` | Разбор `trojan://` |
+| `ShadowsocksProfile.kt` | Разбор `ss://` |
+| `SocksProfile.kt` | Разбор `socks://` / `socks4://` / `socks5://` |
+| `XrayProfiles.kt` | Общая логика Xray профилей и конвертеры в URI |
+| `OlcrtcProfile.kt` | Разбор `olcrtc://` и YAML-конфиг клиента `mode: cnc` |
+| `OlcrtcProcess.kt` | Запуск клиента olcrtc и его локальный SOCKS5 |
+| `ProfileStore.kt` | Хранение подписок и профилей |
+| `ProfileModels.kt` | Модели для UI и JSON |
+| `SubscriptionLoader.kt` | Загрузка и автообновление подписок |
+| `LinkListParser.kt` | Разбор списка ссылок из буфера |
+| `Journal.kt` | Буфер журнала приложения и обоих ядер |
+| `XrayLogTailer.kt` | Чтение файла логов Xray-core |
+| `VpnWebBridge.kt` | JS interface для страницы (`window.NodewayVpn`) |
+| `AppIcons.kt` | Иконки приложений: перехват запросов вместо моста |
+| `Prefs.kt` | Настройки приложения (тема, журнал, коллапс групп) |
+| `ApkDownloader.kt` | Скачивание APK обновлений в фоновом режиме |
+| `UpdateChecker.kt` | Проверка обновлений приложения (GitHub Releases) |
+| `QrScannerActivity.kt` | Активити сканирования QR-кодов (CameraX + ML Kit) |
+| `assets/index_ios17.html` | Основной UI (iOS 17 style), загружается в `MainActivity` |
+| `assets/m3.html` | Material 3 UI (альтернативный), полная парность функций + мультипротокольный редактор, bottom nav, share |
+| `assets/dev-mock.js` | Мок данных для демо-режима (`?demo=1`) |

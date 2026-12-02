@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- The whole UI is rendered by assets/index.html inside a WebView. -->
+    <!-- The whole UI is rendered by assets/index_ios17.html inside a WebView. -->
 
     <!--
         Общая часть темы. Само имя Theme.NodewayVPN наследует её без правок,

@@ -4,7 +4,7 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
-# JS bridge exposed to assets/index.html as window.NodewayVpn.
+# JS bridge exposed to assets/index_ios17.html as window.NodewayVpn.
 -keepclassmembers class com.nodewayvpn.pro.VpnWebBridge {
     @android.webkit.JavascriptInterface <methods>;
 }
