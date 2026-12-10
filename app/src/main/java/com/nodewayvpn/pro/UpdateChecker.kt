@@ -60,9 +60,9 @@ object UpdateChecker {
                     }
                 }
 
-                // Не обновляем updateLastCheck при найденном обновлении:
-                // чтобы автоматическая проверка через 24 ч могла сработать снова,
-                // а пользователь мог повторить ручную проверку в настройках.
+                // Обновляем время последней проверки, чтобы 24-часовой кеш
+                // не приводил к повторному поиску одного и того же обновления.
+                prefs.updateLastCheck = System.currentTimeMillis()
                 prefs.updateAvailable = true
                 prefs.updateVersion = version
                 prefs.updateDownloadUrl = downloadUrl
@@ -101,7 +101,7 @@ object UpdateChecker {
      * Сравнивает версии формата major.minor.patch.
      * Возвращает true, если newVersion строго больше currentVersion.
      */
-    private fun isNewer(newVersion: String, currentVersion: String): Boolean {
+    internal fun isNewer(newVersion: String, currentVersion: String): Boolean {
         val newParts = newVersion.split(".").map { it.toIntOrNull() ?: 0 }
         val currentParts = currentVersion.split(".").map { it.toIntOrNull() ?: 0 }
 

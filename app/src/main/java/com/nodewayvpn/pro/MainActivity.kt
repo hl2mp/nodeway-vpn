@@ -384,7 +384,10 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
         Thread({
             // Если обновление уже найдено ранее и сохранено — показываем баннер
             // без сетевой проверки ( пользователь мог закрыть баннер, не обновляясь).
-            if (prefs.updateAvailable && prefs.updateVersion.isNotBlank()) {
+            // Показываем кеш только если версия из кеша действительно новее текущей:
+            // иначе после установки обновления баннер будет показываться бесконечно.
+            if (prefs.updateAvailable && prefs.updateVersion.isNotBlank() &&
+                UpdateChecker.isNewer(prefs.updateVersion, BuildConfig.VERSION_NAME)) {
                 runOnUiThread {
                     pushUpdateAvailable(
                         prefs.updateVersion,
@@ -393,6 +396,10 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
                     )
                 }
             } else {
+                // Сбрасываем устаревший флаг, если версия из кеша уже не актуальна.
+                if (prefs.updateAvailable) {
+                    prefs.updateAvailable = false
+                }
                 val hasUpdate = UpdateChecker.checkForUpdates(this@MainActivity)
                 if (hasUpdate) {
                     runOnUiThread {
