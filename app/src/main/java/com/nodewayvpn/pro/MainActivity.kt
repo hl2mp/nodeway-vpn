@@ -1404,7 +1404,8 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
                 ?.let { store.selectedProfileId = it.id }
         }
 
-        val title = parsed.title.ifBlank { source.name.ifBlank { "Подписка" } }
+        // Заголовок profile-title и #name уже учтены в parsed.title; без них — домен подписки.
+        val title = parsed.title.ifBlank { source.host }
         store.updateSubscription(
             source.copy(
                 name = title,

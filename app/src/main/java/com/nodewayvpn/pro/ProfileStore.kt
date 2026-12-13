@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.URI
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
@@ -276,7 +275,7 @@ class ProfileStore(
                     put("name", subscription.name)
                     put("url", subscription.url)
                     // Полный URL в настройках не показываем — только домен, он помещается в строку.
-                    put("host", hostOf(subscription.url))
+                    put("host", subscription.host)
                     // Настройки сами считают обратный отсчёт, поэтому шлём сырые числа.
                     // Готовые подписи замерзали на момент отправки состояния:
                     // «обновлено 2 мин назад» не старело, пока страница жива.
@@ -316,11 +315,6 @@ class ProfileStore(
     }
 
     // endregion
-
-    /** Домен из URL подписки: полная ссылка в списке не помещается, домен — да. */
-    private fun hostOf(url: String): String = runCatching {
-        URI(url).host.orEmpty()
-    }.getOrDefault("").ifBlank { url }
 
     private companion object {
         const val NAME = "nodeway_profiles"

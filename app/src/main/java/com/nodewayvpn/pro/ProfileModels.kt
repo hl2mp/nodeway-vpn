@@ -1,6 +1,7 @@
 package com.nodetun.vpn
 
 import org.json.JSONObject
+import java.net.URI
 import java.util.Locale
 import java.util.UUID
 
@@ -126,6 +127,12 @@ data class SubscriptionSource(
 ) {
 
     val refreshMillis: Long get() = refreshMinutes * 60_000L
+
+    /** Домен подписки: имя по умолчанию, если сервер не прислал ни заголовок, ни `#name`. */
+    val host: String
+        get() = runCatching { URI(url).host.orEmpty() }
+            .getOrDefault("")
+            .ifBlank { url }
 
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
