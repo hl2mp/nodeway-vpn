@@ -23,7 +23,12 @@ data class VmessProfile(
     val serviceName: String = "",
     val mode: String = "",
     val headerType: String = "none",
+    val seed: String = "",
     val authority: String = "",
+    val flow: String = "",
+    val publicKey: String = "",
+    val shortId: String = "",
+    val spiderX: String = "/",
 ) {
     fun describe(): String = buildString {
         append(remark.ifBlank { "$address:$port" })
@@ -40,8 +45,13 @@ data class VmessProfile(
         if (sni.isNotBlank() && sni != address && sni != hostHeader) params += "sni" to sni
         if (path.isNotBlank() && path != "/") params += "path" to path
         if (headerType.isNotBlank() && !headerType.equals("none", ignoreCase = true)) params += "headerType" to headerType
+        if (seed.isNotBlank()) params += "seed" to seed
         if (serviceName.isNotBlank()) params += "serviceName" to serviceName
         if (authority.isNotBlank()) params += "authority" to authority
+        if (flow.isNotBlank()) params += "flow" to flow
+        if (publicKey.isNotBlank()) params += "pbk" to publicKey
+        if (shortId.isNotBlank()) params += "sid" to shortId
+        if (spiderX.isNotBlank() && spiderX != "/") params += "spx" to spiderX
         if (mode.isNotBlank()) params += "mode" to mode
         if (alpn.isNotEmpty()) params += "alpn" to alpn.joinToString(",")
         if (fingerprint.isNotBlank()) params += "fp" to fingerprint
@@ -129,7 +139,12 @@ data class VmessProfile(
                 serviceName = serviceName.ifBlank { path.trimStart('/') },
                 mode = params["mode"].orEmpty(),
                 headerType = params["headerType"].orEmpty().ifBlank { "none" },
+                seed = params["seed"].orEmpty(),
                 authority = params["authority"].orEmpty(),
+                flow = params["flow"].orEmpty(),
+                publicKey = params["pbk"].orEmpty(),
+                shortId = params["sid"].orEmpty(),
+                spiderX = params["spx"].orEmpty().ifBlank { "/" },
             )
         }
 
@@ -150,7 +165,8 @@ data class VmessProfile(
             require(id.isNotBlank()) { "Некорректный UUID пользователя" }
             val tls = json.optString("tls", "none")
             val security = when (tls.lowercase(Locale.ROOT)) {
-                "tls" -> "tls"
+                "tls", "xtls" -> "tls"
+                "reality" -> "reality"
                 else -> "none"
             }
             val net = json.optString("net", "tcp").lowercase(Locale.ROOT)
@@ -175,7 +191,12 @@ data class VmessProfile(
                 serviceName = json.optString("serviceName").ifBlank { path.trimStart('/') },
                 mode = json.optString("mode"),
                 headerType = json.optString("type", "none").ifBlank { "none" },
+                seed = json.optString("seed", "").ifBlank { json.optString("path", "") },
                 authority = json.optString("authority"),
+                flow = json.optString("flow"),
+                publicKey = json.optString("pbk"),
+                shortId = json.optString("sid"),
+                spiderX = json.optString("spx", "/").ifBlank { "/" },
             )
         }
 

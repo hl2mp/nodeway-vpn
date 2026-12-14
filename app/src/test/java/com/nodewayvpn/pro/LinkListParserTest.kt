@@ -89,6 +89,19 @@ class LinkListParserTest {
     }
 
     @Test
+    fun `socks5 и http ссылки поддерживаются`() {
+        val parsed = LinkListParser.parse(
+            "socks5://user:pass@127.0.0.1:1080?udp=1#SocksNode https://user:pass@proxy.example.com:8443#HttpNode"
+        )
+
+        assertEquals(2, parsed.supported.size)
+        assertEquals(listOf("socks5", "https"), parsed.supported.map { it.scheme })
+        val socks = SocksProfile.parse(parsed.supported[0].raw)
+        assertTrue(socks.udp)
+        assertEquals("user", socks.username)
+    }
+
+    @Test
     fun `схема без тела scheme остаётся ссылкой`() {
         val parsed = LinkListParser.parse("vless://uuid@host:443#A#B ftp://host:1234")
 

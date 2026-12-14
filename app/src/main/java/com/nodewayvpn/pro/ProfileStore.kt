@@ -259,6 +259,7 @@ class ProfileStore(
                     })
                     put("username", when (xray) {
                         is SocksProfile -> xray.username
+                        is HttpProfile -> xray.username
                         else -> ""
                     })
                     put("provider", olcrtc?.provider.orEmpty())

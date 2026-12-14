@@ -66,11 +66,16 @@ data class HttpProfile(
             } else "" to ""
 
             val defaultPort = if (tls) 443 else 80
-            val (address, port) = if (hostPort.contains(':')) {
-                splitHostPort(hostPort)
-            } else {
-                hostPort to defaultPort
+            val cleanHostPort = hostPort.substringBefore('/').substringBefore('?')
+            require(cleanHostPort.isNotBlank()) { "Не указан адрес сервера" }
+            val (address, port) = when {
+                cleanHostPort.startsWith("[") && cleanHostPort.contains("]:") -> splitHostPort(cleanHostPort)
+                cleanHostPort.startsWith("[") && cleanHostPort.endsWith("]") ->
+                    cleanHostPort.substring(1, cleanHostPort.length - 1) to defaultPort
+                cleanHostPort.contains(':') -> splitHostPort(cleanHostPort)
+                else -> cleanHostPort to defaultPort
             }
+            require(address.isNotBlank() && !address.contains('/') && !address.contains('?')) { "Некорректный адрес сервера" }
 
             return HttpProfile(
                 username = username,

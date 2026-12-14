@@ -29,6 +29,7 @@ data class VlessProfile(
     val serviceName: String = "",
     val mode: String = "",
     val headerType: String = "none",
+    val seed: String = "",
     val flow: String = "",
     val encryption: String = "none",
     val authority: String = "",
@@ -84,6 +85,7 @@ data class VlessProfile(
         if (headerType.isNotBlank() && !headerType.equals("none", ignoreCase = true)) {
             params += "headerType" to headerType
         }
+        if (seed.isNotBlank()) params += "seed" to seed
         if (serviceName.isNotBlank() && serviceName != path.trimStart('/')) {
             params += "serviceName" to serviceName
         }
@@ -195,6 +197,7 @@ data class VlessProfile(
                 serviceName = serviceName.ifBlank { path.trimStart('/') },
                 mode = params["mode"].orEmpty(),
                 headerType = params["headerType"].orEmpty().ifBlank { "none" },
+                seed = params["seed"].orEmpty(),
                 flow = params["flow"].orEmpty(),
                 encryption = params["encryption"].orEmpty().ifBlank { "none" },
                 authority = params["authority"].orEmpty(),

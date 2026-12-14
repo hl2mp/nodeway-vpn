@@ -29,7 +29,10 @@ object LinkListParser {
             get() = links.filter {
                 it.scheme == SCHEME_VLESS || it.scheme == SCHEME_VMESS ||
                     it.scheme == SCHEME_TROJAN || it.scheme == SCHEME_SS ||
-                    it.scheme == SCHEME_SOCKS || it.scheme == SCHEME_OLCRTC
+                    it.scheme == SCHEME_SOCKS || it.scheme == SCHEME_SOCKS4 ||
+                    it.scheme == SCHEME_SOCKS4A || it.scheme == SCHEME_SOCKS5 ||
+                    it.scheme == SCHEME_HTTP || it.scheme == SCHEME_HTTPS ||
+                    it.scheme == SCHEME_OLCRTC
             }
 
         /** Схемы, которые приложение пока не поддерживает (vmess:// …). */
@@ -67,6 +70,11 @@ object LinkListParser {
     private const val SCHEME_TROJAN = "trojan"
     private const val SCHEME_SS = "ss"
     private const val SCHEME_SOCKS = "socks"
+    private const val SCHEME_SOCKS4 = "socks4"
+    private const val SCHEME_SOCKS4A = "socks4a"
+    private const val SCHEME_SOCKS5 = "socks5"
+    private const val SCHEME_HTTP = "http"
+    private const val SCHEME_HTTPS = "https"
     private const val SCHEME_OLCRTC = "olcrtc"
 
     fun parse(rawInput: String): Result {

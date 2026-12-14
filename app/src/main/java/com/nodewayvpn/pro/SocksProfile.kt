@@ -41,7 +41,7 @@ data class SocksProfile(
     companion object {
         fun isSocksLink(link: String): Boolean {
             val s = link.trim().lowercase(Locale.ROOT)
-            return s.startsWith("socks://") || s.startsWith("socks4://") || s.startsWith("socks5://")
+            return s.startsWith("socks://") || s.startsWith("socks4://") || s.startsWith("socks4a://") || s.startsWith("socks5://")
         }
 
         fun parse(link: String): SocksProfile {
@@ -49,7 +49,7 @@ data class SocksProfile(
             require(isSocksLink(raw)) { "Ссылка должна начинаться с socks://" }
             val lower = raw.lowercase(Locale.ROOT)
             val version = when {
-                lower.startsWith("socks4://") -> 4
+                lower.startsWith("socks4://") || lower.startsWith("socks4a://") -> 4
                 else -> 5
             }
             val body = raw.substringAfter("://")
@@ -75,7 +75,10 @@ data class SocksProfile(
             val (address, port) = splitHostPort(hostPort.substringBefore('?'))
 
             // udp param may be in hostPort after ?
-            val udp = hostPort.substringAfter('?', "").split('&').any { it.trim().equals("udp=1", ignoreCase = true) || it.trim().equals("udp", ignoreCase = true) }
+            val udp = hostPort.substringAfter('?', "").split('&').any {
+                val p = it.trim().lowercase(Locale.ROOT)
+                p == "udp=1" || p == "udp=true" || p == "udp"
+            }
 
             return SocksProfile(
                 username = username,

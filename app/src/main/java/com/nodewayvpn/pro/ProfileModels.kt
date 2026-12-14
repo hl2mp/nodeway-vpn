@@ -69,6 +69,7 @@ data class ServerProfile(
                 is TrojanProfile -> p.remark.ifBlank { p.address }
                 is ShadowsocksProfile -> p.remark.ifBlank { p.address }
                 is SocksProfile -> p.remark.ifBlank { p.address }
+                is HttpProfile -> p.remark.ifBlank { p.address }
                 else -> ""
             }
         }.getOrDefault("")

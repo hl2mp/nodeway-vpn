@@ -122,7 +122,7 @@ object XrayConfigBuilder {
                 put("port", profile.port)
                 put("users", JSONArray().put(JSONObject().apply {
                     put("id", profile.id)
-                    put("encryption", "none")
+                    put("encryption", profile.encryption.ifBlank { "none" })
                     if (profile.flow.isNotBlank()) put("flow", profile.flow)
                 }))
             }))
@@ -139,6 +139,7 @@ object XrayConfigBuilder {
             serviceName = profile.serviceName,
             mode = profile.mode,
             headerType = profile.headerType,
+            seed = profile.seed,
             flow = profile.flow,
             authority = profile.authority,
             publicKey = profile.publicKey,
@@ -174,8 +175,12 @@ object XrayConfigBuilder {
             serviceName = profile.serviceName,
             mode = profile.mode,
             headerType = profile.headerType,
+            seed = profile.seed,
             flow = "",
             authority = profile.authority,
+            publicKey = profile.publicKey,
+            shortId = profile.shortId,
+            spiderX = profile.spiderX,
         ))
         put("mux", JSONObject().put("enabled", false).put("concurrency", -1))
     }
@@ -202,8 +207,12 @@ object XrayConfigBuilder {
             serviceName = profile.serviceName,
             mode = profile.mode,
             headerType = profile.headerType,
+            seed = profile.seed,
             flow = "",
             authority = profile.authority,
+            publicKey = profile.publicKey,
+            shortId = profile.shortId,
+            spiderX = profile.spiderX,
         ))
         put("mux", JSONObject().put("enabled", false).put("concurrency", -1))
     }
@@ -243,7 +252,7 @@ object XrayConfigBuilder {
             put("servers", JSONArray().put(JSONObject().apply {
                 put("address", profile.address)
                 put("port", profile.port)
-                if (profile.username.isNotBlank()) put("users", JSONArray().put(JSONObject().apply {
+                if (profile.username.isNotBlank() || profile.password.isNotBlank()) put("users", JSONArray().put(JSONObject().apply {
                     put("user", profile.username)
                     put("pass", profile.password)
                 }))
@@ -259,7 +268,7 @@ object XrayConfigBuilder {
             put("servers", JSONArray().put(JSONObject().apply {
                 put("address", profile.address)
                 put("port", profile.port)
-                if (profile.username.isNotBlank()) put("users", JSONArray().put(JSONObject().apply {
+                if (profile.username.isNotBlank() || profile.password.isNotBlank()) put("users", JSONArray().put(JSONObject().apply {
                     put("user", profile.username)
                     put("pass", profile.password)
                 }))
@@ -313,7 +322,8 @@ object XrayConfigBuilder {
         serviceName: String,
         mode: String,
         headerType: String,
-        flow: String,
+        seed: String = "",
+        flow: String = "",
         authority: String = "",
         publicKey: String = "",
         shortId: String = "",
@@ -330,7 +340,6 @@ object XrayConfigBuilder {
                 put("serviceName", serviceName)
                 put("multiMode", mode.equals("multi", ignoreCase = true))
                 if (authority.isNotBlank()) put("authority", authority)
-                if (fingerprint.isNotBlank()) put("fingerprint", fingerprint)
             })
             "http" -> put("httpSettings", JSONObject().apply {
                 put("path", path)
@@ -338,6 +347,10 @@ object XrayConfigBuilder {
             })
             "tcp", "raw" -> put("tcpSettings", JSONObject().apply {
                 put("header", JSONObject().put("type", headerType))
+            })
+            "kcp", "mkcp" -> put("kcpSettings", JSONObject().apply {
+                if (seed.isNotBlank()) put("seed", seed)
+                put("header", JSONObject().put("type", headerType.ifBlank { "none" }))
             })
         }
 

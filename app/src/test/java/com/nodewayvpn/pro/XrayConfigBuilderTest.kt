@@ -131,4 +131,102 @@ class XrayConfigBuilderTest {
 
         assertTrue(direct.any { it.has("ip") && it.getString("outboundTag") == "direct" })
     }
+
+    @Test
+    fun `encryption из VLESS-профиля доходит до пользователя`() {
+        val profile = tcpTls.copy(encryption = "mlkem768x25519plus.native")
+        val config = JSONObject(XrayConfigBuilder.build(profile, 7, "warning", null))
+        val user = config.getJSONArray("outbounds").getJSONObject(0)
+            .getJSONObject("settings").getJSONArray("vnext").getJSONObject(0)
+            .getJSONArray("users").getJSONObject(0)
+
+        assertEquals("mlkem768x25519plus.native", user.getString("encryption"))
+    }
+
+    @Test
+    fun `authority попадает в grpcSettings, а fingerprint туда не попадает`() {
+        val profile = VlessProfile(
+            id = id,
+            address = "example.com",
+            port = 443,
+            remark = "gRPC",
+            security = "tls",
+            sni = "example.com",
+            fingerprint = "chrome",
+            network = "grpc",
+            serviceName = "svc",
+            authority = "grpc.example.com",
+        )
+        val settings = stream(profile)
+        val grpc = settings.getJSONObject("grpcSettings")
+
+        assertEquals("grpc.example.com", grpc.getString("authority"))
+        assertEquals("svc", grpc.getString("serviceName"))
+        assertFalse(grpc.has("fingerprint"))
+        assertEquals("chrome", settings.getJSONObject("tlsSettings").getString("fingerprint"))
+    }
+
+    @Test
+    fun `trojan и vmess с reality получают realitySettings`() {
+        val trojan = TrojanProfile(
+            password = "secret",
+            address = "example.com",
+            port = 443,
+            remark = "TrojanReality",
+            security = "reality",
+            sni = "example.com",
+            fingerprint = "chrome",
+            publicKey = "PBK",
+            shortId = "ab12",
+            spiderX = "/spx",
+        )
+        val trojanConfig = JSONObject(XrayConfigBuilder.build(trojan, 7, "warning", null))
+        val trojanStream = trojanConfig.getJSONArray("outbounds").getJSONObject(0).getJSONObject("streamSettings")
+        val trojanReality = trojanStream.getJSONObject("realitySettings")
+        assertEquals("PBK", trojanReality.getString("publicKey"))
+        assertEquals("ab12", trojanReality.getString("shortId"))
+        assertEquals("/spx", trojanReality.getString("spiderX"))
+
+        val vmess = VmessProfile(
+            id = id,
+            address = "example.com",
+            port = 443,
+            remark = "VmessReality",
+            security = "reality",
+            sni = "example.com",
+            fingerprint = "firefox",
+            publicKey = "PBK2",
+            shortId = "cd34",
+        )
+        val vmessConfig = JSONObject(XrayConfigBuilder.build(vmess, 7, "warning", null))
+        val vmessStream = vmessConfig.getJSONArray("outbounds").getJSONObject(0).getJSONObject("streamSettings")
+        val vmessReality = vmessStream.getJSONObject("realitySettings")
+        assertEquals("PBK2", vmessReality.getString("publicKey"))
+        assertEquals("cd34", vmessReality.getString("shortId"))
+    }
+
+    @Test
+    fun `HTTP-профиль собирает http outbound с пользователем и TLS`() {
+        val profile = HttpProfile(
+            username = "user",
+            password = "pass",
+            address = "proxy.example.com",
+            port = 8443,
+            remark = "HTTPNode",
+            tls = true,
+        )
+        val config = JSONObject(XrayConfigBuilder.build(profile, 7, "warning", null))
+        val outbound = config.getJSONArray("outbounds").getJSONObject(0)
+
+        assertEquals("http", outbound.getString("protocol"))
+        val server = outbound.getJSONObject("settings").getJSONArray("servers").getJSONObject(0)
+        assertEquals("proxy.example.com", server.getString("address"))
+        assertEquals(8443, server.getInt("port"))
+        val user = server.getJSONArray("users").getJSONObject(0)
+        assertEquals("user", user.getString("user"))
+        assertEquals("pass", user.getString("pass"))
+        val streamSettings = outbound.getJSONObject("streamSettings")
+        assertEquals("tls", streamSettings.getString("security"))
+        assertEquals("proxy.example.com", streamSettings.getJSONObject("tlsSettings").getString("serverName"))
+    }
 }

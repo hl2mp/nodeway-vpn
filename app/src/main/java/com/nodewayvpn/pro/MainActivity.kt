@@ -962,7 +962,7 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
                 HttpProfile.isHttpLink(trimmedLink) -> HttpProfile.parse(trimmedLink)
                 XrayProfiles.isXrayLink(trimmedLink) -> XrayProfiles.parse(trimmedLink)
                 OlcrtcProfile.isOlcrtcLink(trimmedLink) -> OlcrtcProfile.parse(trimmedLink)
-                else -> throw IllegalArgumentException("Поддерживаются ссылки vless://, vmess://, trojan://, ss://, socks:// и olcrtc://")
+                else -> throw IllegalArgumentException("Поддерживаются ссылки vless://, vmess://, trojan://, ss://, socks://, http:// и olcrtc://")
             }
         }
         val error = parseResult.exceptionOrNull()
@@ -1283,8 +1283,18 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
             return
         }
 
-        // Одиночная ссылка vless:// или olcrtc:// — сохраняем как профиль.
-        if (XrayProfiles.isXrayLink(trimmed) || OlcrtcProfile.isOlcrtcLink(trimmed)) {
+        // http(s) неоднозначен: прокси-ссылка вида http://user:pass@host:port#name
+        // не имеет пути, а URL подписки — имеет. Путь => подписка, иначе HTTP-прокси.
+        val isHttpScheme = trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)
+        val httpAuthority = if (isHttpScheme) {
+            trimmed.substringAfter("://").substringBefore('#').substringBefore('?')
+        } else ""
+        val isHttpProxyQr = isHttpScheme && !httpAuthority.contains('/')
+        val isProfileQr = OlcrtcProfile.isOlcrtcLink(trimmed) ||
+            (XrayProfiles.isXrayLink(trimmed) && (!isHttpScheme || isHttpProxyQr))
+
+        // Одиночная ссылка профиля — сохраняем как профиль.
+        if (isProfileQr) {
             val parseResult = runCatching {
                 when {
                     XrayProfiles.isXrayLink(trimmed) -> XrayProfiles.parse(trimmed)
@@ -1306,6 +1316,7 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
                         is TrojanProfile -> p.remark.ifBlank { trimmed }
                         is ShadowsocksProfile -> p.remark.ifBlank { trimmed }
                         is SocksProfile -> p.remark.ifBlank { trimmed }
+                        is HttpProfile -> p.remark.ifBlank { trimmed }
                         else -> trimmed
                     }
                 } else OlcrtcProfile.parse(trimmed).remark.ifBlank { trimmed }
@@ -1454,6 +1465,7 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
                 is TrojanProfile -> p.remark.ifBlank { p.address }
                 is ShadowsocksProfile -> p.remark.ifBlank { p.address }
                 is SocksProfile -> p.remark.ifBlank { p.address }
+                is HttpProfile -> p.remark.ifBlank { p.address }
                 else -> ""
             }
         }.getOrDefault("")

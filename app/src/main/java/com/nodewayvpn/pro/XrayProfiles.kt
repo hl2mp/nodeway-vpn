@@ -7,7 +7,7 @@ object XrayProfiles {
 
     fun isXrayLink(link: String): Boolean {
         val scheme = link.trim().substringBefore("://", "").lowercase()
-        return scheme in setOf("vless", "vmess", "trojan", "ss", "socks", "socks4", "socks5")
+        return scheme in setOf("vless", "vmess", "trojan", "ss", "socks", "socks4", "socks4a", "socks5", "http", "https")
     }
 
     fun parse(link: String): Any = when (link.trim().substringBefore("://", "").lowercase()) {
@@ -15,7 +15,7 @@ object XrayProfiles {
         "vmess" -> VmessProfile.parse(link)
         "trojan" -> TrojanProfile.parse(link)
         "ss" -> ShadowsocksProfile.parse(link)
-        "socks", "socks4", "socks5" -> SocksProfile.parse(link)
+        "socks", "socks4", "socks4a", "socks5" -> SocksProfile.parse(link)
         "http", "https" -> HttpProfile.parse(link)
         else -> throw IllegalArgumentException("Неподдерживаемая схема: ${link.substringBefore("://")}")
     }
