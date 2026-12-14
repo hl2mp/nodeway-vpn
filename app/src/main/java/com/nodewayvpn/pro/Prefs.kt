@@ -49,6 +49,20 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_THEME, THEME_SYSTEM).orEmpty().ifBlank { THEME_SYSTEM }
         set(value) = sp.edit().putString(KEY_THEME, value).apply()
 
+    /**
+     * Стиль интерфейса: "m3" или "ios17".
+     *
+     * Отдельная настройка от темы оформления: тема — это светлая/тёмная
+     * палитра внутри выбранной страницы, стиль — какой HTML-файл грузит
+     * MainActivity. По умолчанию "m3" — так приложение работало до
+     * появления выбора, и существующие пользователи ничего не заметят.
+     * Любое другое значение в хранилище читается как "m3": битый
+     * остаток от обновления не должен ронять старт.
+     */
+    var uiStyle: String
+        get() = if (sp.getString(KEY_UI_STYLE, UI_STYLE_M3) == UI_STYLE_IOS17) UI_STYLE_IOS17 else UI_STYLE_M3
+        set(value) = sp.edit().putString(KEY_UI_STYLE, if (value == UI_STYLE_IOS17) UI_STYLE_IOS17 else UI_STYLE_M3).apply()
+
     // --- Обновления ---
 
     /** Время последней проверки обновлений (epoch ms). */
@@ -98,6 +112,9 @@ class Prefs(context: Context) {
         const val KEY_THEME = "theme_mode"
         const val TUNNEL_MODE_ALL = "all"
         const val THEME_SYSTEM = "system"
+        const val KEY_UI_STYLE = "ui_style"
+        const val UI_STYLE_M3 = "m3"
+        const val UI_STYLE_IOS17 = "ios17"
         const val KEY_UPDATE_LAST_CHECK = "update_last_check"
         const val KEY_UPDATE_AVAILABLE = "update_available"
         const val KEY_UPDATE_VERSION = "update_version"

@@ -291,7 +291,10 @@
      * Выбор темы. Значение по умолчанию важно: без него первая отрисовка в демо
      * уехала бы в светлую схему на тёмной системе.
      */
-    themeMode: 'system'
+    themeMode: 'system',
+
+    /* Стиль — это другой файл страницы: выводим из адреса, иначе демо открылось бы не в той теме. */
+    uiStyle: /index_ios17/.test(window.location.pathname) ? 'ios17' : 'm3'
   };
 
   // ------------------------------------------------------------------ журнал
@@ -640,6 +643,23 @@ window.NodewayVpn = {
 setThemeMode: function (mode) {
       state.themeMode = mode === 'light' || mode === 'dark' ? mode : 'system';
       applyTheme();
+    },
+
+    /* ---------- стиль интерфейса ---------- */
+
+    /*
+     * В приложении стиль меняет натив перезагрузкой WebView; в демо то же
+     * самое делает переход на другой файл. Параметры demo/delay/theme
+     * сохраняем, page=pageSettings возвращаем пользователя в настройки.
+     */
+    setUiStyle: function (style) {
+      var next = style === 'ios17' ? 'ios17' : 'm3';
+      if (next === state.uiStyle) return;
+      state.uiStyle = next;
+      var url = new URL(window.location.href);
+      url.pathname = url.pathname.replace(/[^/]*$/, next === 'ios17' ? 'index_ios17.html' : 'm3.html');
+      url.searchParams.set('page', 'pageSettings');
+      window.location.href = url.href;
     },
 
     /* ---------- раздельное туннелирование ---------- */
@@ -1071,6 +1091,7 @@ setThemeMode: function (mode) {
     var applied = state.themeMode === 'system' ? (system ? 'dark' : 'light') : state.themeMode;
     if (window.setUiMode) window.setUiMode(applied);
     if (window.onThemeMode) window.onThemeMode(state.themeMode);
+    if (window.onUiStyle) window.onUiStyle(state.uiStyle);
   }
 
   /*

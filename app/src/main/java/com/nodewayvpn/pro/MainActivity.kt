@@ -50,7 +50,8 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 /**
- * Single screen host for the WebView UI (`assets/index_ios17.html`).
+ * Single screen host for the WebView UI (`assets/m3.html` or `assets/index_ios17.html`,
+ * per the `uiStyle` preference).
  *
  * The activity is a thin shell: it renders the HTML, keeps the list of imported
  * profiles in [ProfileStore], forwards user actions to [NodewayVpnService] and
@@ -309,6 +310,8 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
                     // Режим оформления уже задан адресом страницы, а сделанный
                     // выбор подписан в строке настроек — его страница узнаёт отсюда.
                     pushTheme(pageTheme(), prefs.themeMode)
+                    // Стиль задан адресом страницы, но подписан в настройках должен быть он сам.
+                    pushUiStyle(prefs.uiStyle)
                     // Версия ядра olcrtc могла прийти до загрузки страницы — подписываем заново.
                     pushOlcrtcVersion()
                     // Страница перерисована — отдаём ей журнал целиком, без дублей.
@@ -375,7 +378,7 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
         handleImportLink(intent)
         intent.data = null
 
-        webView.loadUrl("file:///android_asset/m3.html?theme=${pageTheme()}")
+        webView.loadUrl(pageUrl())
         // Список приложений считается сразу, чтобы лист выбора открывался мгновенно.
         warmInstalledAppsCache()
         // Версию ядра olcrtc тоже узнаём сразу: она нужна в настройках.
@@ -434,6 +437,24 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
         }
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         return if (night == Configuration.UI_MODE_NIGHT_YES) "dark" else "light"
+    }
+
+    /** Файл страницы по выбранному стилю интерфейса. Неизвестный стиль — Material 3. */
+    private fun themeHtmlFile(): String =
+        if (prefs.uiStyle == "ios17") "index_ios17.html" else "m3.html"
+
+    /**
+     * Адрес страницы со стилем и темой.
+     *
+     * Тема уходит параметром, а не вызовом после загрузки: иначе первая
+     * отрисовка успевала бы показаться в чужом режиме. Страница `page`
+     * нужна только переключению стиля — так после перезагрузки выбор
+     * делается на том же экране настроек, где его только что нажали.
+     * Сама страница посторонние значения `page` игнорирует.
+     */
+    private fun pageUrl(page: String? = null): String {
+        val url = "file:///android_asset/${themeHtmlFile()}?theme=${pageTheme()}"
+        return if (page.isNullOrBlank()) url else "$url&page=$page"
     }
 
 
@@ -516,6 +537,28 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
         pushTheme(applied, prefs.themeMode)
     }
 
+    /**
+     * Применяет выбор стиля интерфейса из настроек.
+     *
+     * Стиль — это другой HTML-файл, поэтому применяется перезагрузкой:
+     * страница при загрузке читает снимок uiState, а onPageFinished заново
+     * отдаёт ей тему, стиль, инсеты и журнал. Профили, состояние туннеля
+     * и ход проверки живут в нативе и переживают перезагрузку; теряется
+     * только эфемерное состояние страницы (открытые шторки, скролл).
+     * Адрес сразу несёт page=pageSettings, чтобы выбор продолжился на
+     * том же экране настроек уже в новом стиле.
+     *
+     * Вызов приходит из потока WebView, поэтому loadUrl — через UI-поток.
+     */
+    override fun onSetUiStyleRequested(style: String) {
+        val next = if (style == "ios17") "ios17" else "m3"
+        if (next == prefs.uiStyle) return
+        prefs.uiStyle = next
+        runOnUiThread {
+            runCatching { webView.loadUrl(pageUrl("pageSettings")) }
+        }
+    }
+
 
     override fun onCheckUpdateRequested() {
         Thread({
@@ -559,6 +602,14 @@ class MainActivity : AppCompatActivity(), VpnWebBridge.Host {
         // evaluateJavascript оттуда не работает, и без переноса вызов просто теряется.
         runOnUiThread {
             applySystemBars(applied == "dark")
+            runCatching { webView.evaluateJavascript(script, null) }
+        }
+    }
+
+    /** Сообщает странице выбранный стиль — им подписан пункт настроек. */
+    private fun pushUiStyle(style: String) {
+        val script = "window.onUiStyle && window.onUiStyle('$style');"
+        runOnUiThread {
             runCatching { webView.evaluateJavascript(script, null) }
         }
     }

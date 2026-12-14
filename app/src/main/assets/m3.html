@@ -1503,6 +1503,14 @@
       </div>
       <span class="m3-settings-value" id="themeValue" style="font-family:inherit;">Как в системе</span>
     </button>
+    <button class="m3-settings-item" id="uiStyleRow">
+      <span class="material-symbols-rounded m3-settings-icon">web_asset</span>
+      <div class="m3-settings-content">
+        <div class="m3-settings-title">Стиль интерфейса</div>
+        <div class="m3-settings-caption">Material 3 или iOS 17</div>
+      </div>
+      <span class="m3-settings-value" id="uiStyleValue" style="font-family:inherit;">Material 3</span>
+    </button>
   </div>
 
   <div class="m3-section-title"><span>О приложении</span></div>
@@ -1589,6 +1597,20 @@
     </button>
     <button class="m3-sheet-row" data-theme-mode="dark">
       <span class="material-symbols-rounded">dark_mode</span>Тёмная
+    </button>
+  </div>
+</div>
+
+<!-- Стиль интерфейса -->
+<div class="m3-bottom-sheet" id="uiStyleSheet">
+  <div class="m3-sheet-handle"></div>
+  <div class="m3-sheet-title">Стиль интерфейса</div>
+  <div class="m3-sheet-action-list">
+    <button class="m3-sheet-row" data-ui-style="m3">
+      <span class="material-symbols-rounded">android</span>Material 3
+    </button>
+    <button class="m3-sheet-row" data-ui-style="ios17">
+      <span class="material-symbols-rounded">phone_iphone</span>iOS 17
     </button>
   </div>
 </div>
@@ -1883,7 +1905,10 @@
     share: '<circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.7 10.8l6.6-3.6M8.7 13.2l6.6 3.6"/>',
     refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
     delete: '<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13M10 10.5v6M14 10.5v6"/>',
-    system_update: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.8l2.5 2.5 2.5-2.5"/>'
+    system_update: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.8l2.5 2.5 2.5-2.5"/>',
+    web_asset: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9.5h17M6.2 7.25h.01M9 7.25h.01"/>',
+    android: '<path d="M8.2 5.2L6.6 3M15.8 5.2L17.4 3"/><rect x="5.5" y="7" width="13" height="9.5" rx="3.5"/><path d="M5.5 11.5H4a1.8 1.8 0 0 0 0 3.6h1.5M18.5 11.5H20a1.8 1.8 0 0 1 0 3.6h-1.5M9.8 11h.01M14.2 11h.01M12 16.5V19"/>',
+    phone_iphone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.6 18.3h2.8"/>'
   };
   const icon = (name, size) => '<svg viewBox="0 0 24 24"' + (size ? ' width="' + size + '" height="' + size + '"' : '') +
     ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -1906,6 +1931,7 @@
   /* ================= Состояние ================= */
   const STATE_TEXT = { disconnected: 'Отключено', connecting: 'Подключение', connected: 'Подключено', disconnecting: 'Отключение', error: 'Ошибка' };
   const THEME_NAMES = { system: 'Как в системе', light: 'Светлая', dark: 'Тёмная' };
+  const UI_STYLE_NAMES = { m3: 'Material 3', ios17: 'iOS 17' };
   const MAX_LOG_LINES = 200;
   const MAX_JOURNAL = 400;
 
@@ -1936,11 +1962,12 @@
   let pingStartKey = '';
   let modalProfileId = '';
   let themeMode = 'system';
+  let uiStyle = 'm3';
   let currentPage = 'pageHome';
 
   const IDS = ['powerBtn', 'uptime', 'latency', 'statusText', 'statusHint', 'statusChip', 'subscriptions', 'localGroup', 'subAdmin',
-    'logBody', 'logCard', 'logFilter', 'logHint', 'journalRow', 'journalSwitch', 'hwidRow', 'hwidSwitch', 'scrim', 'sheet', 'themeSheet',
-    'themeRow', 'themeValue', 'modal', 'modalTitle', 'modalBody', 'modalConnect', 'editModal', 'coreVersion', 'olcrtcVersion',
+    'logBody', 'logCard', 'logFilter', 'logHint', 'journalRow', 'journalSwitch', 'hwidRow', 'hwidSwitch', 'scrim', 'sheet', 'themeSheet', 'uiStyleSheet',
+    'themeRow', 'themeValue', 'uiStyleRow', 'uiStyleValue', 'modal', 'modalTitle', 'modalBody', 'modalConnect', 'editModal', 'coreVersion', 'olcrtcVersion',
     'appVersion', 'updateBanner', 'updateVersion', 'updateSize', 'updateProgress', 'updateBtn', 'updateCloseBtn',
     'alert', 'alertTitle', 'alertText', 'alertOk', 'alertCancel', 'snackbar', 'snackbarText', 'snackbarIcon', 'snackbarSpinner', 'heroCard', 'profilesCount', 'modalConnectLabel'];
   const el = {};
@@ -1975,7 +2002,7 @@
     else toast(reply.message, { error: reply.ok === false, success: reply.ok === true });
   }
 
-  const OVERLAYS = ['sheet', 'themeSheet', 'modal', 'editModal', 'alert', 'scrim'];
+  const OVERLAYS = ['sheet', 'themeSheet', 'uiStyleSheet', 'modal', 'editModal', 'alert', 'scrim'];
   function closeOverlays() { OVERLAYS.forEach(id => el[id].classList.remove('open')); }
   function openOverlay(node) { node.classList.add('open'); el.scrim.classList.add('open'); }
 
@@ -3012,6 +3039,15 @@
     });
   }
 
+  /* Стиль интерфейса — другой файл страницы: натив перезагружает WebView,
+     а ?page=pageSettings в адресе возвращает сюда же, в настройки. */
+  function renderUiStyle() {
+    el.uiStyleValue.textContent = UI_STYLE_NAMES[uiStyle] || UI_STYLE_NAMES.m3;
+    el.uiStyleSheet.querySelectorAll('[data-ui-style]').forEach(item => {
+      item.classList.toggle('current', item.dataset.uiStyle === uiStyle);
+    });
+  }
+
   /* ================= Раздельное туннелирование ================= */
   let splitMode = 'all';
   let splitPackages = {};
@@ -3337,6 +3373,16 @@
     if (btn.dataset.themeMode) call('setThemeMode', btn.dataset.themeMode);
   });
 
+  el.uiStyleRow.onclick = () => { renderUiStyle(); openOverlay(el.uiStyleSheet); };
+  el.uiStyleSheet.addEventListener('click', e => {
+    const btn = e.target.closest('.m3-sheet-row');
+    if (!btn || !btn.dataset.uiStyle) return;
+    const next = btn.dataset.uiStyle;
+    closeOverlays();
+    /* Тот же стиль — просто закрыть шторку: перезагрузка не нужна. */
+    if (next !== uiStyle) call('setUiStyle', next);
+  });
+
   el.sheet.addEventListener('click', e => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
@@ -3420,6 +3466,7 @@
   };
   window.setUiMode = mode => document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
   window.onThemeMode = mode => { themeMode = mode || 'system'; renderTheme(); };
+  window.onUiStyle = style => { uiStyle = style === 'ios17' ? 'ios17' : 'm3'; renderUiStyle(); };
   window.onOlcrtcVersion = v => { el.olcrtcVersion.textContent = v || '—'; };
 
   window.onJournalEnabled = applyJournalEnabled;
@@ -3515,6 +3562,11 @@
   }
 
   render();
+  renderUiStyle();
+  /* Перезагрузка после смены стиля приходит с ?page=pageSettings:
+     открываем настройки сразу, а не возвращаем пользователя на главную.
+     Значение из адреса не доверяется дальше белого списка. */
+  if (new URLSearchParams(location.search).get('page') === 'pageSettings') showPage('pageSettings');
   setInterval(() => { if (!document.hidden) renderUptime(); }, 1000);
   })();
 </script>

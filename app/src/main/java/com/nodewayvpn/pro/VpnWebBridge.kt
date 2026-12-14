@@ -141,6 +141,16 @@ class VpnWebBridge(private val host: Host) {
          */
         fun onSetThemeModeRequested(mode: String)
 
+        /**
+         * Выбор стиля интерфейса: "m3" или "ios17".
+         *
+         * В отличие от темы оформления смена применяется перезагрузкой
+         * страницы другим файлом, поэтому ответа в страницу нет: новая
+         * страница после загрузки сама подписывает пункт настроек
+         * вызовом onUiStyle из onPageFinished.
+         */
+        fun onSetUiStyleRequested(style: String)
+
         /** Проверить наличие обновлений вручную. */
         fun onCheckUpdateRequested()
 
@@ -253,6 +263,10 @@ class VpnWebBridge(private val host: Host) {
     /** Тема оформления. Режим сразу применяется, ответ приходит в onThemeMode. */
     @JavascriptInterface
     fun setThemeMode(mode: String) = host.onSetThemeModeRequested(mode)
+
+    /** Стиль интерфейса. Ответ не приходит: страница перезагружается другим файлом. */
+    @JavascriptInterface
+    fun setUiStyle(style: String) = host.onSetUiStyleRequested(style)
 
     /** Проверить обновления вручную (из настроек). */
     @JavascriptInterface

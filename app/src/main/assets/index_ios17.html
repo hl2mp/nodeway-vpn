@@ -390,6 +390,10 @@
       <span><span>Тема</span><small>Светлая, тёмная или как в системе</small></span>
       <span class="value" id="themeValue">Как в системе</span>
     </button>
+    <button class="settings-row" id="uiStyleRow">
+      <span><span>Стиль интерфейса</span><small>Material 3 или iOS 17</small></span>
+      <span class="value" id="uiStyleValue">iOS 17</span>
+    </button>
   </div>
 
   <h3 class="section-title">О приложении</h3>
@@ -421,6 +425,12 @@
   <button class="sheet-item" data-theme-mode="system">Как в системе</button>
   <button class="sheet-item" data-theme-mode="light">Светлая</button>
   <button class="sheet-item" data-theme-mode="dark">Тёмная</button>
+  <button class="sheet-item muted" data-action="cancel">Отмена</button>
+</div>
+
+<div class="sheet" id="uiStyleSheet">
+  <button class="sheet-item" data-ui-style="m3">Material 3</button>
+  <button class="sheet-item" data-ui-style="ios17">iOS 17</button>
   <button class="sheet-item muted" data-action="cancel">Отмена</button>
 </div>
 
@@ -632,6 +642,7 @@
   /* ================= Состояние ================= */
   const STATE_TEXT = { disconnected: 'Отключено', connecting: 'Подключение', connected: 'Подключено', disconnecting: 'Отключение', error: 'Ошибка' };
   const THEME_NAMES = { system: 'Как в системе', light: 'Светлая', dark: 'Тёмная' };
+  const UI_STYLE_NAMES = { m3: 'Material 3', ios17: 'iOS 17' };
   const MAX_LOG_LINES = 200;
   const MAX_JOURNAL = 400;
 
@@ -662,11 +673,12 @@
   let pingStartKey = '';
   let modalProfileId = '';
   let themeMode = 'system';
+  let uiStyle = 'ios17';
   let currentPage = 'pageHome';
 
   const IDS = ['powerBtn', 'uptime', 'latency', 'statusText', 'statusHint', 'statusChip', 'subscriptions', 'localGroup', 'subAdmin',
-    'logBody', 'logChev', 'logCard', 'logFilter', 'logHint', 'journalRow', 'journalSwitch', 'hwidRow', 'hwidSwitch', 'scrim', 'sheet', 'themeSheet',
-    'themeRow', 'themeValue', 'modal', 'modalTitle', 'modalBody', 'modalConnect', 'editModal', 'coreVersion', 'olcrtcVersion',
+    'logBody', 'logChev', 'logCard', 'logFilter', 'logHint', 'journalRow', 'journalSwitch', 'hwidRow', 'hwidSwitch', 'scrim', 'sheet', 'themeSheet', 'uiStyleSheet',
+    'themeRow', 'themeValue', 'uiStyleRow', 'uiStyleValue', 'modal', 'modalTitle', 'modalBody', 'modalConnect', 'editModal', 'coreVersion', 'olcrtcVersion',
     'appVersion', 'updateBanner', 'updateVersion', 'updateSize', 'updateProgress', 'updateBtn', 'updateCloseBtn',
     'alert', 'alertTitle', 'alertText', 'alertOk', 'alertCancel', 'snackbar', 'snackbarText', 'snackbarIcon', 'snackbarSpinner'];
   const el = {};
@@ -701,7 +713,7 @@
     else toast(reply.message, { error: reply.ok === false, success: reply.ok === true });
   }
 
-  const OVERLAYS = ['sheet', 'themeSheet', 'modal', 'editModal', 'alert', 'scrim'];
+  const OVERLAYS = ['sheet', 'themeSheet', 'uiStyleSheet', 'modal', 'editModal', 'alert', 'scrim'];
   function closeOverlays() { OVERLAYS.forEach(id => el[id].classList.remove('open')); }
   function openOverlay(node) { node.classList.add('open'); el.scrim.classList.add('open'); }
 
@@ -1704,6 +1716,15 @@
     });
   }
 
+  /* Стиль интерфейса — другой файл страницы: натив перезагружает WebView,
+     а ?page=pageSettings в адресе возвращает сюда же, в настройки. */
+  function renderUiStyle() {
+    el.uiStyleValue.textContent = UI_STYLE_NAMES[uiStyle] || UI_STYLE_NAMES.ios17;
+    el.uiStyleSheet.querySelectorAll('[data-ui-style]').forEach(item => {
+      item.classList.toggle('current', item.dataset.uiStyle === uiStyle);
+    });
+  }
+
   /* ================= Раздельное туннелирование ================= */
   let splitMode = 'all';
   let splitPackages = {};
@@ -1975,6 +1996,15 @@
     if (btn.dataset.themeMode) call('setThemeMode', btn.dataset.themeMode);
   });
 
+  el.uiStyleRow.onclick = () => { renderUiStyle(); openOverlay(el.uiStyleSheet); };
+  el.uiStyleSheet.addEventListener('click', e => {
+    const btn = e.target.closest('.sheet-item');
+    if (!btn) return;
+    closeOverlays();
+    /* Тот же стиль или «Отмена» — просто закрыть шторку: перезагрузка не нужна. */
+    if (btn.dataset.uiStyle && btn.dataset.uiStyle !== uiStyle) call('setUiStyle', btn.dataset.uiStyle);
+  });
+
   el.sheet.addEventListener('click', e => {
     const action = e.target.dataset.action;
     if (!action) return;
@@ -2082,6 +2112,7 @@
   };
   window.setUiMode = mode => document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
   window.onThemeMode = mode => { themeMode = mode || 'system'; renderTheme(); };
+  window.onUiStyle = style => { uiStyle = style === 'ios17' ? 'ios17' : 'm3'; renderUiStyle(); };
   window.onOlcrtcVersion = v => { el.olcrtcVersion.textContent = v || '—'; };
 
   window.onJournalEnabled = applyJournalEnabled;
@@ -2162,6 +2193,11 @@
   }
 
   render();
+  renderUiStyle();
+  /* Перезагрузка после смены стиля приходит с ?page=pageSettings:
+     открываем настройки сразу, а не возвращаем пользователя на главную.
+     Значение из адреса не доверяется дальше белого списка. */
+  if (new URLSearchParams(location.search).get('page') === 'pageSettings') showPage('pageSettings');
   setInterval(() => { if (!document.hidden) renderUptime(); }, 1000);
   })();
 </script>
